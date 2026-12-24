@@ -1,0 +1,9 @@
+/vendor/
+/config/db-local.php
+/runtime/*
+/web/assets/upload/*
+!/web/assets/upload/.gitkeep
+/.idea/
+/.vscode/
+.DS_Store
+/composer.phar

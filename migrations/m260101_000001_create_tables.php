@@ -1,0 +1,54 @@
+<?php
+use yii\db\Migration;
+class m260101_000001_create_tables extends Migration
+{
+    public function safeUp()
+    {
+        $this->createTable('{{%user}}',[
+            'id'=>$this->primaryKey(),
+            'first_name'=>$this->string(150)->notNull(),
+            'last_name'=>$this->string(150)->notNull(),
+            'email'=>$this->string(254)->notNull()->unique(),
+            'password_hash'=>$this->string(255)->notNull(),
+            'role'=>$this->string(20)->notNull()->defaultValue('employee'),
+            'is_blocked'=>$this->boolean()->notNull()->defaultValue(0),
+            'access_token'=>$this->string(128)->null()->unique(),
+            'created_at'=>$this->dateTime()->notNull(),
+        ]);
+        $this->createTable('{{%category}}',[
+            'id'=>$this->primaryKey(),
+            'name'=>$this->string(100)->notNull()->unique(),
+            'description'=>$this->string(500)->null(),
+        ]);
+        $this->createTable('{{%document}}',[
+            'id'=>$this->primaryKey(),
+            'title'=>$this->string(200)->notNull(),
+            'description'=>$this->string(2000)->null(),
+            'category_id'=>$this->integer()->notNull(),
+            'author_id'=>$this->integer()->notNull(),
+            'status'=>$this->string(20)->notNull()->defaultValue('draft'),
+            'visibility'=>$this->string(20)->notNull(),
+            'created_at'=>$this->dateTime()->notNull(),
+            'admin_comment'=>$this->string(500)->null(),
+        ]);
+        $this->addForeignKey('fk-document-category','{{%document}}','category_id','{{%category}}','id','RESTRICT','CASCADE');
+        $this->addForeignKey('fk-document-author','{{%document}}','author_id','{{%user}}','id','RESTRICT','CASCADE');
+        $this->createTable('{{%document_file}}',[
+            'id'=>$this->primaryKey(),
+            'document_id'=>$this->integer()->notNull()->unique(),
+            'file_name'=>$this->string(255)->notNull(),
+            'stored_name'=>$this->string(255)->notNull(),
+            'file_path'=>$this->string(255)->notNull(),
+            'file_size'=>$this->bigInteger()->notNull(),
+            'file_extension'=>$this->string(10)->notNull(),
+        ]);
+        $this->addForeignKey('fk-file-document','{{%document_file}}','document_id','{{%document}}','id','CASCADE','CASCADE');
+    }
+    public function safeDown()
+    {
+        $this->dropTable('{{%document_file}}');
+        $this->dropTable('{{%document}}');
+        $this->dropTable('{{%category}}');
+        $this->dropTable('{{%user}}');
+    }
+}
